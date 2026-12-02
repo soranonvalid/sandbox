@@ -2,7 +2,8 @@ name: Daily Activity
 
 on:
   schedule:
-    - cron: '0 9 * * *'
+    - cron: '23 9 * * *'
+    - cron: '41 15 * * *'
   workflow_dispatch:
 
 permissions:
@@ -26,7 +27,15 @@ jobs:
           git fetch origin "${{ github.ref_name }}"
           git reset --hard "origin/${{ github.ref_name }}"
 
-          COMMITS=$((1 + RANDOM % 3))
+          TODAY_UTC=$(date -u +%Y-%m-%d)
+          LAST_COMMIT_UTC=$(TZ=UTC0 git log -1 --format=%cd --date=format-local:%Y-%m-%d 2>/dev/null || echo "")
+
+          if [ "$TODAY_UTC" = "$LAST_COMMIT_UTC" ]; then
+            echo "Already committed today ($TODAY_UTC UTC). Skipping."
+            exit 0
+          fi
+
+          COMMITS=$((3 + RANDOM % 4))
 
           for i in $(seq 1 $COMMITS); do
             echo "$(date -u) - Entry $RANDOM" >> log.txt
